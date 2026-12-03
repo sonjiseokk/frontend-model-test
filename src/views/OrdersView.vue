@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import { IconRefresh, IconSparkles } from "@tabler/icons-vue"
 import {
   useMutation,
@@ -45,6 +45,17 @@ const toastMessage = ref<string>()
 
 const ordersQuery = useOrdersQuery(filters)
 useOrderEvents()
+
+watch(
+  () => route.query,
+  (query) => {
+    const nextFilters = parseRouteFilters(query)
+    if (JSON.stringify(nextFilters) !== JSON.stringify(filters.value)) {
+      filters.value = nextFilters
+      selectedIndexes.value = []
+    }
+  },
+)
 
 const orderId = computed(() => {
   const parsed = OrderIdSchema.safeParse(route.params["orderId"])
@@ -102,16 +113,19 @@ const mutation = useMutation({
 
 const applyFilters = async (): Promise<void> => {
   filters.value = { ...filters.value, page: 1 }
+  selectedIndexes.value = []
   await router.push({ name: "orders", query: filtersToQuery(filters.value) })
 }
 
 const resetFilters = async (): Promise<void> => {
   filters.value = DEFAULT_FILTERS
+  selectedIndexes.value = []
   await router.push({ name: "orders", query: filtersToQuery(filters.value) })
 }
 
 const changePage = async (page: number): Promise<void> => {
   filters.value = { ...filters.value, page }
+  selectedIndexes.value = []
   await router.push({ name: "orders", query: filtersToQuery(filters.value) })
 }
 
