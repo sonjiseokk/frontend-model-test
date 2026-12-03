@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import { IconRefresh, IconSparkles } from "@tabler/icons-vue"
 import {
   useMutation,
@@ -45,6 +45,13 @@ const toastMessage = ref<string>()
 
 const ordersQuery = useOrdersQuery(filters)
 useOrderEvents()
+
+watch(
+  () => route.query,
+  () => {
+    filters.value = parseRouteFilters(route.query)
+  },
+)
 
 const orderId = computed(() => {
   const parsed = OrderIdSchema.safeParse(route.params["orderId"])
@@ -93,24 +100,27 @@ const mutation = useMutation({
     queryClient.setQueryData(ordersQuery.queryKey.value, context?.previousPage)
     toastMessage.value = "상태 변경에 실패했습니다. 다시 시도해 주세요."
   },
-  onSuccess: async () => {
-    toastMessage.value = `${selectedOrderIds.value.length}건의 상태를 변경했습니다.`
+  onSuccess: async (command: BulkUpdateCommand) => {
+    toastMessage.value = `${command.orderIds.length}건의 상태를 변경했습니다.`
     selectedIndexes.value = []
     await queryClient.invalidateQueries({ queryKey: ["orders"] })
   },
 })
 
 const applyFilters = async (): Promise<void> => {
+  selectedIndexes.value = []
   filters.value = { ...filters.value, page: 1 }
   await router.push({ name: "orders", query: filtersToQuery(filters.value) })
 }
 
 const resetFilters = async (): Promise<void> => {
+  selectedIndexes.value = []
   filters.value = DEFAULT_FILTERS
   await router.push({ name: "orders", query: filtersToQuery(filters.value) })
 }
 
 const changePage = async (page: number): Promise<void> => {
+  selectedIndexes.value = []
   filters.value = { ...filters.value, page }
   await router.push({ name: "orders", query: filtersToQuery(filters.value) })
 }
