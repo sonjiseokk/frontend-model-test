@@ -1,0 +1,11 @@
+{
+  "sessionID": "ses_dc22ebf24ffeiAI9hl1ZrRndn3",
+  "updatedAt": "2026-12-03T22:33:16.538Z",
+  "sources": {
+    "stop": {
+      "state": "stopped",
+      "reason": "continuation stopped",
+      "updatedAt": "2026-12-03T22:33:16.538Z"
+    }
+  }
+}
