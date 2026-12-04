@@ -12,7 +12,13 @@ const replaceOrder = (
     ? undefined
     : {
         ...ordersPage,
-        items: ordersPage.items.map((order) => (order.id === incoming.id ? incoming : order)),
+        items: ordersPage.items.map((order) =>
+          order.id === incoming.id
+            ? order.version > incoming.version
+              ? order
+              : incoming
+            : order,
+        ),
       }
 
 export const useOrderEvents = (): void => {
