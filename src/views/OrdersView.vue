@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import { IconRefresh, IconSparkles } from "@tabler/icons-vue"
 import {
   useMutation,
@@ -23,6 +23,7 @@ import { useOrdersQuery } from "@/composables/useOrdersQuery"
 import {
   DEFAULT_FILTERS,
   type OrderFilters as OrderFilterState,
+  type OrderId,
   OrderIdSchema,
   type OrdersPage,
   type OrderStatus,
@@ -40,11 +41,18 @@ const route = useRoute()
 const router = useRouter()
 const queryClient = useQueryClient()
 const filters = ref<OrderFilterState>(parseRouteFilters(route.query))
-const selectedIndexes = ref<readonly number[]>([])
+const selectedOrderIds = ref<readonly OrderId[]>([])
 const toastMessage = ref<string>()
 
 const ordersQuery = useOrdersQuery(filters)
 useOrderEvents()
+
+watch(
+  () => route.query,
+  (query) => {
+    filters.value = parseRouteFilters(query)
+  },
+)
 
 const orderId = computed(() => {
   const parsed = OrderIdSchema.safeParse(route.params["orderId"])
@@ -62,13 +70,6 @@ const detailQuery = useQuery({
     return fetchOrder(currentOrderId, signal)
   },
 })
-
-const selectedOrderIds = computed(() =>
-  selectedIndexes.value.flatMap((index) => {
-    const order = ordersQuery.data.value?.items[index]
-    return order === undefined ? [] : [order.id]
-  }),
-)
 
 const mutation = useMutation({
   mutationFn: (command: BulkUpdateCommand) => bulkUpdateOrders(command),
@@ -93,9 +94,9 @@ const mutation = useMutation({
     queryClient.setQueryData(ordersQuery.queryKey.value, context?.previousPage)
     toastMessage.value = "상태 변경에 실패했습니다. 다시 시도해 주세요."
   },
-  onSuccess: async () => {
-    toastMessage.value = `${selectedOrderIds.value.length}건의 상태를 변경했습니다.`
-    selectedIndexes.value = []
+  onSuccess: async (_data, command) => {
+    toastMessage.value = `${command.orderIds.length}건의 상태를 변경했습니다.`
+    selectedOrderIds.value = []
     await queryClient.invalidateQueries({ queryKey: ["orders"] })
   },
 })
@@ -113,12 +114,6 @@ const resetFilters = async (): Promise<void> => {
 const changePage = async (page: number): Promise<void> => {
   filters.value = { ...filters.value, page }
   await router.push({ name: "orders", query: filtersToQuery(filters.value) })
-}
-
-const toggleSelection = (index: number): void => {
-  selectedIndexes.value = selectedIndexes.value.includes(index)
-    ? selectedIndexes.value.filter((selectedIndex) => selectedIndex !== index)
-    : [...selectedIndexes.value, index]
 }
 
 const openOrder = async (selectedOrderId: string): Promise<void> => {
@@ -176,7 +171,7 @@ const totalPages = computed(() => {
             <span>현재 페이지</span><strong>{{ filters.page }}</strong>
           </div>
           <div class="summary-metric">
-            <span>선택 주문</span><strong>{{ selectedIndexes.length }}</strong>
+            <span>선택 주문</span><strong>{{ selectedOrderIds.length }}</strong>
           </div>
           <div class="summary-highlight">
             <IconSparkles :size="18" :stroke-width="1.8" aria-hidden="true" />
@@ -190,7 +185,7 @@ const totalPages = computed(() => {
           :page="ordersQuery.data.value"
           :loading="ordersQuery.isFetching.value"
           :error-message="errorMessage"
-          :selected-indexes="selectedIndexes"
+          :selected-ids="selectedOrderIds"
           @toggle="toggleSelection"
           @open="openOrder"
           @retry="ordersQuery.refetch"
@@ -217,9 +212,9 @@ const totalPages = computed(() => {
         </nav>
 
         <BulkActionBar
-          :count="selectedIndexes.length"
+          :count="selectedOrderIds.length"
           :pending="mutation.isPending.value"
-          @clear="selectedIndexes = []"
+          @clear="selectedOrderIds = []"
           @submit="submitBulkUpdate"
         />
       </div>
