@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import { IconRefresh, IconSparkles } from "@tabler/icons-vue"
 import {
   useMutation,
@@ -45,6 +45,17 @@ const toastMessage = ref<string>()
 
 const ordersQuery = useOrdersQuery(filters)
 useOrderEvents()
+
+watch(
+  () => route.query,
+  (query) => {
+    filters.value = parseRouteFilters(query)
+  },
+)
+
+watch(filters, () => {
+  selectedIndexes.value = []
+})
 
 const orderId = computed(() => {
   const parsed = OrderIdSchema.safeParse(route.params["orderId"])
