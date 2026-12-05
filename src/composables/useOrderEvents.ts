@@ -4,16 +4,23 @@ import { onBeforeUnmount, onMounted } from "vue"
 import { subscribeToOrderEvents } from "@/api/orderApi"
 import type { Order, OrdersPage } from "@/domain/order"
 
-const replaceOrder = (
+export const replaceOrder = (
   ordersPage: OrdersPage | undefined,
   incoming: Order,
-): OrdersPage | undefined =>
-  ordersPage === undefined
-    ? undefined
-    : {
-        ...ordersPage,
-        items: ordersPage.items.map((order) => (order.id === incoming.id ? incoming : order)),
+): OrdersPage | undefined => {
+  if (ordersPage === undefined) {
+    return undefined
+  }
+  return {
+    ...ordersPage,
+    items: ordersPage.items.map((order) => {
+      if (order.id !== incoming.id) {
+        return order
       }
+      return incoming.version < order.version ? order : incoming
+    }),
+  }
+}
 
 export const useOrderEvents = (): void => {
   const queryClient = useQueryClient()
