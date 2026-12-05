@@ -87,3 +87,19 @@ export const filterOrders = (
 
 export const withOrderStatus = (order: Order, status: OrderStatus, version: number): Order =>
   OrderSchema.parse({ ...order, status, version })
+
+export const replaceOrder = (
+  ordersPage: OrdersPage | undefined,
+  incoming: Order,
+): OrdersPage | undefined => {
+  if (ordersPage === undefined) {
+    return undefined
+  }
+
+  return {
+    ...ordersPage,
+    items: ordersPage.items.map((order) =>
+      order.id !== incoming.id || incoming.version < order.version ? order : incoming,
+    ),
+  }
+}

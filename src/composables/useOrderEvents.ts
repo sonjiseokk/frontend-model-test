@@ -2,18 +2,8 @@ import { useQueryClient } from "@tanstack/vue-query"
 import { onBeforeUnmount, onMounted } from "vue"
 
 import { subscribeToOrderEvents } from "@/api/orderApi"
-import type { Order, OrdersPage } from "@/domain/order"
-
-const replaceOrder = (
-  ordersPage: OrdersPage | undefined,
-  incoming: Order,
-): OrdersPage | undefined =>
-  ordersPage === undefined
-    ? undefined
-    : {
-        ...ordersPage,
-        items: ordersPage.items.map((order) => (order.id === incoming.id ? incoming : order)),
-      }
+import type { OrdersPage } from "@/domain/order"
+import { replaceOrder } from "@/domain/orderData"
 
 export const useOrderEvents = (): void => {
   const queryClient = useQueryClient()
