@@ -13,12 +13,17 @@ const firstQueryValue = (value: LocationQuery[string] | undefined): string | und
 }
 
 export const parseRouteFilters = (query: LocationQuery): OrderFilters => {
+  const rawPage = firstQueryValue(query["page"])
+  const parsedPage = Number(rawPage ?? DEFAULT_FILTERS.page)
+  const page =
+    Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : DEFAULT_FILTERS.page
+
   const parsed = OrderFiltersSchema.safeParse({
     search: firstQueryValue(query["search"]) ?? DEFAULT_FILTERS.search,
     status: firstQueryValue(query["status"]) ?? DEFAULT_FILTERS.status,
     dateRange: firstQueryValue(query["range"]) ?? DEFAULT_FILTERS.dateRange,
     sort: firstQueryValue(query["sort"]) ?? DEFAULT_FILTERS.sort,
-    page: Number(firstQueryValue(query["page"]) ?? DEFAULT_FILTERS.page),
+    page,
   })
 
   return parsed.success ? parsed.data : DEFAULT_FILTERS

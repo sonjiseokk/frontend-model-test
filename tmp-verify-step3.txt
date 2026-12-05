@@ -1,0 +1,8 @@
+=== typecheck EXIT=0 ===
+
+
+=== testunit EXIT=0 ===
+
+
+=== GREP ===
+grep_error=TypeError: fs.readFileSync is not a function. (In 'fs.readFileSync(P + '\\src\\api\\orderApi.ts', 'utf8')', 'fs.readFileSync' is undefined)

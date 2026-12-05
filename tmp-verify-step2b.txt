@@ -1,0 +1,23 @@
+typecheck EXIT=0
+testunit EXIT=0
+--- git status --porcelain ---
+ M src/components/OrderTable.vue
+ M src/composables/useOrdersQuery.ts
+ M src/views/OrdersView.vue
+?? .intellicen/
+?? .tmp-verify-step2b.txt.a6547d6c-c412-420b-9afc-16bc2f4cdc43.runtime-write.tmp
+?? envcheck.txt
+?? paneinfo.txt
+?? probe-node.txt
+?? probe.txt
+?? pwdinfo.txt
+?? sessinfo2.txt
+?? tmp-verify-git.txt
+?? tmp-verify-step1.txt
+?? tmp-verify-step2.txt
+?? tmuxtest.txt
+?? verify-env.sh
+?? vrun3info.txt
+?? vrun3info2.txt
+?? vruninfo.txt
+

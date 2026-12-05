@@ -1,0 +1,2 @@
+0.34.1
+ ERR_PNPM_NO_IMPORTER_MANIFEST_FOUND  No package.json (or package.yaml, or package.json5) was found in "C:\TempFolder\eval-20261205-glm53nvfp4max\r2".

@@ -1,0 +1,6 @@
+node v22.19.0
+corepack 0.34.1
+pnpm_direct 10.14.0
+node_modules_before=false
+install EXIT=0
+node_modules_after=true

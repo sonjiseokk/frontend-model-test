@@ -1,0 +1,4 @@
+IMPORT_OK
+node=v22.19.0
+where_bash=C:\Windows\System32\bash.exe
+C:\Users\손지석\AppData\Local\Microsoft\WindowsApps\bash.exe

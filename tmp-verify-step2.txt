@@ -1,0 +1,3 @@
+typecheck EXIT=0
+testunit EXIT=0
+node_modules=true

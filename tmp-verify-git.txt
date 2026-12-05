@@ -1,0 +1,21 @@
+=== status EXIT=0 ===
+ M src/composables/useOrdersQuery.ts
+?? .intellicen/
+?? .tmp-verify-git.txt.89c88629-a690-44d0-b588-e875138ce13c.runtime-write.tmp
+?? envcheck.txt
+?? paneinfo.txt
+?? probe-node.txt
+?? probe.txt
+?? pwdinfo.txt
+?? sessinfo2.txt
+?? tmp-verify-step1.txt
+?? tmp-verify-step2.txt
+?? tmuxtest.txt
+?? verify-env.sh
+?? vrun3info.txt
+?? vrun3info2.txt
+?? vruninfo.txt
+
+=== diffstat EXIT=0 ===
+ src/composables/useOrdersQuery.ts | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
