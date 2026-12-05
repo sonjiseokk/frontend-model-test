@@ -87,3 +87,6 @@ export const filterOrders = (
 
 export const withOrderStatus = (order: Order, status: OrderStatus, version: number): Order =>
   OrderSchema.parse({ ...order, status, version })
+
+export const shouldReplaceOrder = (current: Order, incoming: Order): boolean =>
+  incoming.version >= current.version
