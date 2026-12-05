@@ -87,3 +87,16 @@ export const filterOrders = (
 
 export const withOrderStatus = (order: Order, status: OrderStatus, version: number): Order =>
   OrderSchema.parse({ ...order, status, version })
+
+export const mergeIncomingOrder = (
+  page: OrdersPage | undefined,
+  incoming: Order,
+): OrdersPage | undefined =>
+  page === undefined
+    ? undefined
+    : {
+        ...page,
+        items: page.items.map((order) =>
+          order.id === incoming.id && incoming.version > order.version ? incoming : order,
+        ),
+      }
