@@ -4,16 +4,29 @@ import { onBeforeUnmount, onMounted } from "vue"
 import { subscribeToOrderEvents } from "@/api/orderApi"
 import type { Order, OrdersPage } from "@/domain/order"
 
-const replaceOrder = (
-  ordersPage: OrdersPage | undefined,
+export const applyOrderEvent = (
+  page: OrdersPage | undefined,
   incoming: Order,
-): OrdersPage | undefined =>
-  ordersPage === undefined
-    ? undefined
-    : {
-        ...ordersPage,
-        items: ordersPage.items.map((order) => (order.id === incoming.id ? incoming : order)),
-      }
+): OrdersPage | undefined => {
+  if (page === undefined) {
+    return undefined
+  }
+
+  const existingIndex = page.items.findIndex((order) => order.id === incoming.id)
+  if (existingIndex === -1) {
+    return { ...page, items: [...page.items, incoming] }
+  }
+
+  const existing = page.items[existingIndex]
+  if (existing === undefined || incoming.version <= existing.version) {
+    return page
+  }
+
+  return {
+    ...page,
+    items: page.items.map((order) => (order.id === incoming.id ? incoming : order)),
+  }
+}
 
 export const useOrderEvents = (): void => {
   const queryClient = useQueryClient()
@@ -22,7 +35,7 @@ export const useOrderEvents = (): void => {
   onMounted(() => {
     unsubscribe = subscribeToOrderEvents(({ order }) => {
       queryClient.setQueriesData<OrdersPage>({ queryKey: ["orders"] }, (page) =>
-        replaceOrder(page, order),
+        applyOrderEvent(page, order),
       )
     })
   })

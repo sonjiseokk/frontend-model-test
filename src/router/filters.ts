@@ -31,3 +31,10 @@ export const filtersToQuery = (filters: OrderFilters): LocationQueryRaw => ({
   sort: filters.sort,
   page: String(filters.page),
 })
+
+export const isSameFilters = (left: OrderFilters, right: OrderFilters): boolean =>
+  left.search === right.search &&
+  left.status === right.status &&
+  left.dateRange === right.dateRange &&
+  left.sort === right.sort &&
+  left.page === right.page
