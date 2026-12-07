@@ -8,16 +8,16 @@ const props = defineProps<{
   page: OrdersPage | undefined
   loading: boolean
   errorMessage: string | undefined
-  selectedIndexes: readonly number[]
+  selectedOrderIds: ReadonlySet<OrderId>
 }>()
 
 const emit = defineEmits<{
-  toggle: [index: number]
+  toggle: [orderId: OrderId]
   open: [orderId: OrderId]
   retry: []
 }>()
 
-const isSelected = (index: number): boolean => props.selectedIndexes.includes(index)
+const isSelected = (orderId: OrderId): boolean => props.selectedOrderIds.has(orderId)
 const formatMoney = (amount: number): string => `${amount.toLocaleString("ko-KR")}원`
 const formatDate = (isoDate: string): string =>
   new Intl.DateTimeFormat("ko-KR", {
@@ -38,7 +38,7 @@ const openOrder = (order: Order): void => emit("open", order.id)
         <p>{{ page?.total.toLocaleString("ko-KR") ?? 0 }}건의 주문</p>
       </div>
       <span class="selection-summary" aria-live="polite">
-        {{ selectedIndexes.length }}건 선택
+        {{ selectedOrderIds.size }}건 선택
       </span>
     </div>
 
@@ -73,16 +73,16 @@ const openOrder = (order: Order): void => emit("open", order.id)
         </thead>
         <tbody>
           <tr
-            v-for="(order, index) in page?.items"
-            :key="index"
-            :class="{ selected: isSelected(index) }"
+            v-for="order in page?.items"
+            :key="order.id"
+            :class="{ selected: isSelected(order.id) }"
           >
             <td>
               <input
                 type="checkbox"
-                :checked="isSelected(index)"
+                :checked="isSelected(order.id)"
                 :aria-label="`${order.id} 주문 선택`"
-                @change="emit('toggle', index)"
+                @change="emit('toggle', order.id)"
               />
             </td>
             <td class="data-cell">{{ order.id }}</td>
