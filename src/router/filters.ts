@@ -31,3 +31,10 @@ export const filtersToQuery = (filters: OrderFilters): LocationQueryRaw => ({
   sort: filters.sort,
   page: String(filters.page),
 })
+
+export const filtersEqual = (a: OrderFilters, b: OrderFilters): boolean =>
+  a.search === b.search &&
+  a.status === b.status &&
+  a.dateRange === b.dateRange &&
+  a.sort === b.sort &&
+  a.page === b.page

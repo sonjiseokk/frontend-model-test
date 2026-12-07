@@ -75,8 +75,9 @@ export const bulkUpdateOrders = async (command: BulkUpdateCommand): Promise<read
   const updatedById = new Map(updated.map((order) => [order.id, order]))
   storedOrders = storedOrders.map((order) => updatedById.get(order.id) ?? order)
 
-  for (const staleOrder of selected) {
-    window.setTimeout(() => emit(staleOrder), 900)
+  for (const order of selected) {
+    const updatedOrder = updatedById.get(order.id) ?? order
+    window.setTimeout(() => emit(updatedOrder), 900)
   }
 
   return updated
