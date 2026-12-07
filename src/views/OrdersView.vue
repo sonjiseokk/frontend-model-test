@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import { IconRefresh, IconSparkles } from "@tabler/icons-vue"
 import {
   useMutation,
@@ -40,6 +40,14 @@ const route = useRoute()
 const router = useRouter()
 const queryClient = useQueryClient()
 const filters = ref<OrderFilterState>(parseRouteFilters(route.query))
+
+watch(
+  () => route.query,
+  (newQuery) => {
+    filters.value = parseRouteFilters(newQuery)
+  },
+)
+
 const selectedIndexes = ref<readonly number[]>([])
 const toastMessage = ref<string>()
 
