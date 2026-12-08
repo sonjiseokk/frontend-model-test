@@ -12,7 +12,10 @@ const replaceOrder = (
     ? undefined
     : {
         ...ordersPage,
-        items: ordersPage.items.map((order) => (order.id === incoming.id ? incoming : order)),
+        items: ordersPage.items.map((order) =>
+          // 버전 가드: 구버전 이벤트가 낙관적 업데이트(version+1) 결과를 역전시키지 않도록 한다
+          order.id === incoming.id && incoming.version >= order.version ? incoming : order,
+        ),
       }
 
 export const useOrderEvents = (): void => {
