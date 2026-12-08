@@ -1,8 +1,10 @@
-import type { LocationQuery, LocationQueryRaw } from "vue-router"
+import type { LocationQueryRaw, LocationQueryValueRaw } from "vue-router"
 
 import { DEFAULT_FILTERS, type OrderFilters, OrderFiltersSchema } from "@/domain/order"
 
-const firstQueryValue = (value: LocationQuery[string] | undefined): string | undefined => {
+const firstQueryValue = (
+  value: LocationQueryValueRaw | LocationQueryValueRaw[] | undefined,
+): string | undefined => {
   if (typeof value === "string") {
     return value
   }
@@ -12,7 +14,7 @@ const firstQueryValue = (value: LocationQuery[string] | undefined): string | und
   return undefined
 }
 
-export const parseRouteFilters = (query: LocationQuery): OrderFilters => {
+export const parseRouteFilters = (query: LocationQueryRaw): OrderFilters => {
   const parsed = OrderFiltersSchema.safeParse({
     search: firstQueryValue(query["search"]) ?? DEFAULT_FILTERS.search,
     status: firstQueryValue(query["status"]) ?? DEFAULT_FILTERS.status,
