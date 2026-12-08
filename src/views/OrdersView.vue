@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import { IconRefresh, IconSparkles } from "@tabler/icons-vue"
 import {
   useMutation,
@@ -23,6 +23,7 @@ import { useOrdersQuery } from "@/composables/useOrdersQuery"
 import {
   DEFAULT_FILTERS,
   type OrderFilters as OrderFilterState,
+  type OrderId,
   OrderIdSchema,
   type OrdersPage,
   type OrderStatus,
@@ -40,7 +41,7 @@ const route = useRoute()
 const router = useRouter()
 const queryClient = useQueryClient()
 const filters = ref<OrderFilterState>(parseRouteFilters(route.query))
-const selectedIndexes = ref<readonly number[]>([])
+const selectedOrderIds = ref<readonly OrderId[]>([])
 const toastMessage = ref<string>()
 
 const ordersQuery = useOrdersQuery(filters)
@@ -63,13 +64,6 @@ const detailQuery = useQuery({
   },
 })
 
-const selectedOrderIds = computed(() =>
-  selectedIndexes.value.flatMap((index) => {
-    const order = ordersQuery.data.value?.items[index]
-    return order === undefined ? [] : [order.id]
-  }),
-)
-
 const mutation = useMutation({
   mutationFn: (command: BulkUpdateCommand) => bulkUpdateOrders(command),
   onMutate: async (command) => {
@@ -90,35 +84,64 @@ const mutation = useMutation({
     return { previousPage }
   },
   onError: (_error, _command, context) => {
-    queryClient.setQueryData(ordersQuery.queryKey.value, context?.previousPage)
+    if (context?.previousPage !== undefined) {
+      queryClient.setQueryData(ordersQuery.queryKey.value, context.previousPage)
+    }
     toastMessage.value = "상태 변경에 실패했습니다. 다시 시도해 주세요."
   },
-  onSuccess: async () => {
-    toastMessage.value = `${selectedOrderIds.value.length}건의 상태를 변경했습니다.`
-    selectedIndexes.value = []
+  onSuccess: async (_data, variables) => {
+    toastMessage.value = `${variables.orderIds.length}건의 상태를 변경했습니다.`
+    selectedOrderIds.value = []
     await queryClient.invalidateQueries({ queryKey: ["orders"] })
   },
 })
 
+const clearSelection = (): void => {
+  selectedOrderIds.value = []
+}
+
+const isSameFilters = (left: OrderFilterState, right: OrderFilterState): boolean =>
+  left.search === right.search &&
+  left.status === right.status &&
+  left.dateRange === right.dateRange &&
+  left.sort === right.sort &&
+  left.page === right.page
+
+// 브라우저 뒤로 가기/앞으로 가기처럼 URL만 바뀌는 내비게이션에서도
+// 필터 상태가 주소창의 쿼리와 어긋나지 않도록 동기화한다.
+watch(
+  () => route.query,
+  (query) => {
+    const nextFilters = parseRouteFilters(query)
+    if (!isSameFilters(nextFilters, filters.value)) {
+      filters.value = nextFilters
+      clearSelection()
+    }
+  },
+)
+
 const applyFilters = async (): Promise<void> => {
   filters.value = { ...filters.value, page: 1 }
+  clearSelection()
   await router.push({ name: "orders", query: filtersToQuery(filters.value) })
 }
 
 const resetFilters = async (): Promise<void> => {
   filters.value = DEFAULT_FILTERS
+  clearSelection()
   await router.push({ name: "orders", query: filtersToQuery(filters.value) })
 }
 
 const changePage = async (page: number): Promise<void> => {
   filters.value = { ...filters.value, page }
+  clearSelection()
   await router.push({ name: "orders", query: filtersToQuery(filters.value) })
 }
 
-const toggleSelection = (index: number): void => {
-  selectedIndexes.value = selectedIndexes.value.includes(index)
-    ? selectedIndexes.value.filter((selectedIndex) => selectedIndex !== index)
-    : [...selectedIndexes.value, index]
+const toggleSelection = (orderId: OrderId): void => {
+  selectedOrderIds.value = selectedOrderIds.value.includes(orderId)
+    ? selectedOrderIds.value.filter((selectedId) => selectedId !== orderId)
+    : [...selectedOrderIds.value, orderId]
 }
 
 const openOrder = async (selectedOrderId: string): Promise<void> => {
@@ -176,7 +199,7 @@ const totalPages = computed(() => {
             <span>현재 페이지</span><strong>{{ filters.page }}</strong>
           </div>
           <div class="summary-metric">
-            <span>선택 주문</span><strong>{{ selectedIndexes.length }}</strong>
+            <span>선택 주문</span><strong>{{ selectedOrderIds.length }}</strong>
           </div>
           <div class="summary-highlight">
             <IconSparkles :size="18" :stroke-width="1.8" aria-hidden="true" />
@@ -190,7 +213,7 @@ const totalPages = computed(() => {
           :page="ordersQuery.data.value"
           :loading="ordersQuery.isFetching.value"
           :error-message="errorMessage"
-          :selected-indexes="selectedIndexes"
+          :selected-order-ids="selectedOrderIds"
           @toggle="toggleSelection"
           @open="openOrder"
           @retry="ordersQuery.refetch"
@@ -217,9 +240,9 @@ const totalPages = computed(() => {
         </nav>
 
         <BulkActionBar
-          :count="selectedIndexes.length"
+          :count="selectedOrderIds.length"
           :pending="mutation.isPending.value"
-          @clear="selectedIndexes = []"
+          @clear="selectedOrderIds = []"
           @submit="submitBulkUpdate"
         />
       </div>

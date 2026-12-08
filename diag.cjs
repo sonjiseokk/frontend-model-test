@@ -1,0 +1,1 @@
+// Temporary diagnostic helper (shell-probe). Safe to delete.
