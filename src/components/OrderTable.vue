@@ -8,16 +8,16 @@ const props = defineProps<{
   page: OrdersPage | undefined
   loading: boolean
   errorMessage: string | undefined
-  selectedIndexes: readonly number[]
+  selectedIds: ReadonlySet<OrderId>
 }>()
 
 const emit = defineEmits<{
-  toggle: [index: number]
+  toggle: [id: OrderId]
   open: [orderId: OrderId]
   retry: []
 }>()
 
-const isSelected = (index: number): boolean => props.selectedIndexes.includes(index)
+const isSelected = (id: OrderId): boolean => props.selectedIds.has(id)
 const formatMoney = (amount: number): string => `${amount.toLocaleString("ko-KR")}원`
 const formatDate = (isoDate: string): string =>
   new Intl.DateTimeFormat("ko-KR", {
@@ -38,12 +38,12 @@ const openOrder = (order: Order): void => emit("open", order.id)
         <p>{{ page?.total.toLocaleString("ko-KR") ?? 0 }}건의 주문</p>
       </div>
       <span class="selection-summary" aria-live="polite">
-        {{ selectedIndexes.length }}건 선택
+        {{ selectedIds.size }}건 선택
       </span>
     </div>
 
     <div v-if="loading && page === undefined" class="skeleton-list" aria-label="주문을 불러오는 중">
-      <span v-for="index in 6" :key="index" class="skeleton-row" />
+      <span v-for="placeholder in 6" :key="placeholder" class="skeleton-row" />
     </div>
 
     <div v-else-if="errorMessage" class="state-panel error-state" role="alert">
@@ -73,16 +73,16 @@ const openOrder = (order: Order): void => emit("open", order.id)
         </thead>
         <tbody>
           <tr
-            v-for="(order, index) in page?.items"
-            :key="index"
-            :class="{ selected: isSelected(index) }"
+            v-for="order in page?.items"
+            :key="order.id"
+            :class="{ selected: isSelected(order.id) }"
           >
             <td>
               <input
                 type="checkbox"
-                :checked="isSelected(index)"
+                :checked="isSelected(order.id)"
                 :aria-label="`${order.id} 주문 선택`"
-                @change="emit('toggle', index)"
+                @change="emit('toggle', order.id)"
               />
             </td>
             <td class="data-cell">{{ order.id }}</td>

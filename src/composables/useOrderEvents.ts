@@ -4,6 +4,9 @@ import { onBeforeUnmount, onMounted } from "vue"
 import { subscribeToOrderEvents } from "@/api/orderApi"
 import type { Order, OrdersPage } from "@/domain/order"
 
+export const shouldReplaceOrder = (existing: Order, incoming: Order): boolean =>
+  incoming.version >= existing.version
+
 const replaceOrder = (
   ordersPage: OrdersPage | undefined,
   incoming: Order,
@@ -12,7 +15,9 @@ const replaceOrder = (
     ? undefined
     : {
         ...ordersPage,
-        items: ordersPage.items.map((order) => (order.id === incoming.id ? incoming : order)),
+        items: ordersPage.items.map((order) =>
+          order.id === incoming.id && shouldReplaceOrder(order, incoming) ? incoming : order,
+        ),
       }
 
 export const useOrderEvents = (): void => {

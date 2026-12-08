@@ -24,6 +24,13 @@ export const parseRouteFilters = (query: LocationQuery): OrderFilters => {
   return parsed.success ? parsed.data : DEFAULT_FILTERS
 }
 
+export const isSameFilters = (a: OrderFilters, b: OrderFilters): boolean =>
+  a.search === b.search &&
+  a.status === b.status &&
+  a.dateRange === b.dateRange &&
+  a.sort === b.sort &&
+  a.page === b.page
+
 export const filtersToQuery = (filters: OrderFilters): LocationQueryRaw => ({
   search: filters.search || undefined,
   status: filters.status === "ALL" ? undefined : filters.status,
